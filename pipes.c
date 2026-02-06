@@ -1,0 +1,25 @@
+#include <stdio.h>
+#include <unistd.h>
+#include <string.h>
+ 
+int main() {
+    int fd[2];
+    pipe(fd);
+ 
+    if (fork() == 0) {
+        // CHILD
+        close(fd[1]); // close write end
+        char buffer[100];
+        read(fd[0], buffer, sizeof(buffer));
+        printf("Child received: %s\n", buffer);
+        close(fd[0]);
+    } else {
+        // PARENT
+        close(fd[0]); // close read end
+        char msg[] = "Hello through pipe";
+        write(fd[1], msg, strlen(msg) + 1);
+        close(fd[1]);
+    }
+ 
+    return 0;
+}
